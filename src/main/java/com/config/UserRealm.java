@@ -13,38 +13,27 @@ import org.apache.shiro.subject.PrincipalCollection;
 public class UserRealm extends AuthorizingRealm {
     /**
      * 执行授权逻辑
-     *
-     * @param principalCollection
-     * @return
      */
+    @Override
     protected AuthorizationInfo doGetAuthorizationInfo(PrincipalCollection principalCollection) {
-        System.out.println("执行授权逻辑");
         return null;
     }
 
     /**
      * 执行认证逻辑
-     *
-     * @param arg0
-     * @return
-     * @throws AuthenticationException
      */
+    @Override
     protected AuthenticationInfo doGetAuthenticationInfo(AuthenticationToken arg0) throws AuthenticationException {
-        System.out.println("执行认证逻辑");
-
-        //假设数据库的用户名和密码
+        // 示例账户（实际项目应从数据库/配置中心读取并加盐哈希校验）
         String name = "yofc";
         String password = "123456";
 
-        //编写shiro判断逻辑，判断用户名和密码
-        //1、判断用户名
-        UsernamePasswordToken token = (UsernamePasswordToken)arg0;
-        if (!token.getUsername().equals(name)){
-            //用户名不存在
-            return null;//shiro底层会抛出UnknownAccountException
+        UsernamePasswordToken token = (UsernamePasswordToken) arg0;
+        // Why: 常量放 equals 左侧，避免 token.getUsername() 为 null 时抛出 NullPointerException
+        if (token == null || !name.equals(token.getUsername())) {
+            return null;
         }
 
-        //2、判断密码
-        return new SimpleAuthenticationInfo("",password,"");
+        return new SimpleAuthenticationInfo(name, password, getName());
     }
 }

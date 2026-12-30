@@ -30,37 +30,19 @@ public class ShiroConfig {
         //设置安全管理器
         shiroFilterFactoryBean.setSecurityManager(securityManager);
 
-        //添加shiro内置过滤器
-        /**
-         * Shiro内置过滤器，可以实现权限相关的拦截器
-         *    常用的过滤器
-         *      anon：无需认证（登录）可以访问
-         *      authc:必须认证才可以访问
-         *      user:如果试用rememberMe的功能可以直接访问
-         *      perms:该资源必须得到资源权限才可以访问
-         *      role:该资源必须得到角色权限才可以访问
-         *
-         */
         Map<String, String> filterMap = new LinkedHashMap<String, String>();
 
-        /*filterMap.put("/test","authc");
-        filterMap.put("/yofc","authc");*/
-
-        filterMap.put("/*", "authc");
-//        filterMap.put("/test", "anon");
-//        filterMap.put("/tologin","anon");
+        // Why: Shiro 使用 LinkedHashMap 首次匹配生效，anon 白名单必须放在 /** 通配拦截之前，否则 /login 会被拦截死循环
         filterMap.put("/login", "anon");
-
+        filterMap.put("/**", "authc");
 
         //修改调整的登录页面
         shiroFilterFactoryBean.setLoginUrl("/login");
-
 
         shiroFilterFactoryBean.setFilterChainDefinitionMap(filterMap);
 
         return shiroFilterFactoryBean;
     }
-
 
     /**
      * 创建DefaultWebSecurityManager
